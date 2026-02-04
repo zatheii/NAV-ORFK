@@ -1,0 +1,123 @@
+<style>
+        /* --- KÁRTYA STÍLUSOK --- */
+        .announcement-card {
+            background: #112240;
+            border: 1px solid #233554;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .announcement-card:hover {
+            border-color: #64ffda;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            color: #64ffda;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title i { margin-right: 10px; color: #8892b0; }
+
+        .card-text {
+            background: #0a192f;
+            color: #ccd6f6;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 3px solid #64ffda;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            flex-grow: 1;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #64ffda;
+            color: #64ffda;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: 0.2s;
+            width: 100%;
+            text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+        .copy-btn:hover {
+            background: rgba(100, 255, 218, 0.1);
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.2);
+        }
+
+        /* --- SZŰRŐ GOMBOK --- */
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            background: #112240;
+            border: 1px solid #233554;
+            color: #8892b0;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filter-btn:hover {
+            border-color: #64ffda;
+            color: #64ffda;
+        }
+
+        .filter-btn.active {
+            background: rgba(100, 255, 218, 0.1);
+            border-color: #64ffda;
+            color: #64ffda;
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.2);
+        }
+
+        .search-box {
+            background: #112240;
+            border: 1px solid #64ffda;
+            color: #ffffff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .search-box:focus {
+            background: #112240;
+            color: #ffffff;
+            outline: none;
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.3);
+        }
+
+        .category-header {
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            border-bottom: 2px solid #64ffda;
+            padding-bottom: 10px;
+            margin: 40px 0 20px 0;
+            text-transform: uppercase;
+        }
+    </style>

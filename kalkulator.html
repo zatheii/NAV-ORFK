@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Büntetés Kalkulátor - BTK</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        .calc-container { margin-top: 30px; }
+        
+        .search-box {
+            background: #112240;
+            border: 1px solid #64ffda;
+            color: #ffffff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        .search-box:focus {
+            background: #112240;
+            color: #ffffff;
+            outline: none;
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.3);
+        }
+
+        .category-header {
+            color: #64ffda;
+            font-family: 'Orbitron', sans-serif;
+            background-color: #172a45;
+            border-left: 5px solid #64ffda;
+            padding: 10px 15px;
+            margin-top: 25px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .item-row {
+            background: #112240;
+            border: 1px solid #233554;
+            margin-bottom: 5px;
+            padding: 8px 15px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .item-row:hover { background: #1d2d50; border-color: #64ffda; }
+        .item-row.checked { background: rgba(100, 255, 218, 0.1); border-left: 4px solid #64ffda; }
+
+        .form-check-input {
+            width: 20px; height: 20px; margin-right: 15px;
+            background-color: #0a192f; border-color: #64ffda; cursor: pointer;
+            flex-shrink: 0;
+        }
+        .form-check-input:checked { background-color: #64ffda; border-color: #64ffda; }
+
+        /* Mennyiség bemenet stílusa */
+        .qty-input {
+            width: 70px;
+            background: #0a192f;
+            border: 1px solid #64ffda;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 4px;
+            margin-right: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .qty-input:focus { outline: none; box-shadow: 0 0 5px #64ffda; }
+
+        .charge-info { flex-grow: 1; }
+        .charge-name { font-weight: bold; color: #ccd6f6; font-size: 0.95rem; }
+        .charge-abbrev { 
+            color: #0a192f; background: #64ffda; 
+            padding: 2px 6px; border-radius: 4px; 
+            font-size: 0.75rem; font-weight: bold; margin-right: 8px; 
+        }
+        .charge-details { 
+            font-size: 0.8rem; color: #8892b0; text-align: right; min-width: 150px; 
+            border-left: 1px solid #233554; padding-left: 10px;
+        }
+
+        .sticky-result {
+            position: sticky; top: 100px;
+            background: #112240; border: 1px solid #64ffda;
+            border-radius: 10px; padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .result-item { display: flex; justify-content: space-between; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #233554; }
+        .result-label { color: #8892b0; }
+        .result-value { color: #ffffff; font-weight: bold; font-family: 'Orbitron', sans-serif; text-align: right; }
+        .total-price { color: #64ffda; font-size: 1.2rem; }
+        .reset-btn { width: 100%; margin-top: 10px; font-weight: bold; text-transform: uppercase; }
+        
+        .modal-content { background-color: #112240; color: #ccd6f6; border: 1px solid #64ffda; }
+        .modal-header { border-bottom: 1px solid #233554; }
+        .modal-footer { border-top: 1px solid #233554; }
+        .modal-title { color: #64ffda; font-family: 'Orbitron', sans-serif; }
+        .btn-close { filter: invert(1); }
+        .modal-list-item { border-bottom: 1px solid #233554; padding: 10px 0; display: flex; justify-content: space-between; }
+        .modal-list-item:last-child { border-bottom: none; }
+        .badge-jail { color: #ff6b6b; }
+        .badge-service { color: #4dabf7; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: #0a192f; border-bottom: 2px solid #64ffda;">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">BTK KALKULÁTOR</a>
+            <div class="ms-auto">
+                <a href="index.html" class="btn btn-outline-info btn-sm">Vissza a főoldalra</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container calc-container">
+        <div class="row">
+            
+            <div class="col-lg-8">
+                <input type="text" id="searchInput" class="form-control search-box" placeholder="🔍 Keresés vád vagy rövidítés alapján...">
+                <div id="chargesContainer"></div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="sticky-result">
+                    <h4 class="text-center mb-4" style="color: #64ffda; font-family: 'Orbitron'">BÜNTETÉS</h4>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Bírság (Min-Max):</span>
+                        <span class="result-value total-price" id="totalFine">0 Ft</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Fogda:</span>
+                        <span class="result-value text-danger" id="totalJail">0 Perc</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Közmunka:</span>
+                        <span class="result-value text-info" id="totalService">0 Egység</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Óvadék:</span>
+                        <span class="result-value text-warning" id="totalBail">0 Ft</span>
+                    </div>
+
+                    <div class="mt-2 text-center text-muted"><small id="selectedCount">0</small> tétel kiválasztva</div>
+
+                    <button class="btn btn-outline-light reset-btn mt-3" data-bs-toggle="modal" data-bs-target="#detailsModal" onclick="showDetails()">
+                        <i class="fas fa-list"></i> Részletes Lista
+                    </button>
+
+                    <button class="btn btn-info reset-btn" onclick="copyAbbreviations()">
+                        <i class="fas fa-copy"></i> Vádak Másolása
+                    </button>
+                    
+                    <button class="btn btn-outline-danger reset-btn" onclick="resetCalculator()">Nullázás</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailsModalLabel">Kiválasztott Büntetések Részletezése</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalContent">
+                        <p class="text-center text-muted">Nincs kiválasztott tétel.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bezárás</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        /* isMulti: true -> Megjelenik a darabszám mező.
+           scaleJail: true -> A fogdát is szorozza a darabszámmal (pl. Túszejtés).
+           Ha scaleJail: false, akkor csak a bírságot szorozza (pl. Kábítószer).
+        */
+        const btkCategories = {
+            "Közlekedésrendészet": [
+                { id: 'KRM', short: 'KRM', name: 'Közúti rend megzavarása', minFine: 500000, fine: 2000000, jail: 0, service: 20, bail: 2500000, displayFine: "500e - 2m Ft" },
+                { id: 'KRESZ', short: 'KRESZ', name: 'KRESZ megsértése', minFine: 500000, fine: 1000000, jail: 0, service: 40, bail: 2500000, displayFine: "500e - 1m Ft" },
+                { id: 'FA', short: 'FA', name: 'Forgalom akadályozása', minFine: 500000, fine: 750000, jail: 0, service: 0, bail: 0, displayFine: "500e - 750e Ft" },
+                { id: 'KV', short: 'KV', name: 'Közúti veszélyeztetés', minFine: 500000, fine: 1500000, jail: 0, service: 0, bail: 0, displayFine: "500e - 1.5m Ft" },
+                { id: 'DUI', short: 'DUI', name: 'Befolyásoltság alatt vezetés', minFine: 1000000, fine: 1000000, jail: 0, service: 20, bail: 3000000 },
+                { id: 'KBO', short: 'KBO', name: 'Közúti baleset okozása', minFine: 1000000, fine: 1000000, jail: 0, service: 20, bail: 5000000 },
+                { id: 'HBO', short: 'HBO', name: 'Halálos közúti baleset okozása', minFine: 5000000, fine: 5000000, jail: 15, service: 30, bail: 10000000 },
+                { id: 'KM', short: 'KM', name: 'Közvagyon megrongálása', minFine: 300000, fine: 800000, jail: 0, service: 0, bail: 0, displayFine: "300e - 800e Ft" },
+                { id: 'KKAJH', short: 'KKAJH', name: 'Közúti közl. alkalmatlan jármű használata', minFine: 300000, fine: 300000, jail: 0, service: 0, bail: 0 },
+                { id: 'KKFAJH', short: 'KKFAJH', name: 'Fokozottan alkalmatlan J. Használata', minFine: 500000, fine: 500000, jail: 0, service: 0, bail: 0 },
+                { id: 'TP', short: 'TP', name: 'Tilosban parkolás', minFine: 250000, fine: 250000, jail: 0, service: 0, bail: 0 },
+                { id: 'EDB', short: 'EDB', name: 'Elsősegély doboz hiánya', minFine: 150000, fine: 150000, jail: 0, service: 0, bail: 0 },
+                { id: 'IJM', short: 'IJM', name: 'Illegális jármű módosítás', minFine: 150000, fine: 150000, jail: 0, service: 0, bail: 0 },
+                { id: 'CSH', short: 'CSH', name: 'Cserbenhagyás, kötelezettségmulasztás', minFine: 1000000, fine: 1000000, jail: 15, service: 15, bail: 2000000 },
+                { id: 'GV', short: 'GV', name: 'Gondatlan vezetés', minFine: 500000, fine: 750000, jail: 0, service: 0, bail: 0, displayFine: "500e - 750e Ft" },
+                { id: 'GY1', short: 'GY1', name: 'Gyorshajtás', minFine: 500000, fine: 500000, jail: 0, service: 0, bail: 0 },
+                { id: 'GY2', short: 'GY2', name: 'Gyorshajtás +50', minFine: 750000, fine: 750000, jail: 0, service: 0, bail: 0 },
+                { id: 'GY3', short: 'GY3', name: 'Gyorshajtás +100', minFine: 1000000, fine: 1000000, jail: 0, service: 0, bail: 0 },
+                { id: 'UV', short: 'UV', name: 'Utcai verekedés', minFine: 500000, fine: 500000, jail: 0, service: 0, bail: 0 }
+            ],
+            "Okmányok hiánya és dokumentumok": [
+                { id: 'SZOH', short: 'SZOH', name: 'Személyazonosító okmány hiánya', minFine: 250000, fine: 250000, jail: 0, service: 50, bail: 10000000 },
+                { id: 'JH', short: 'JH', name: 'Jogosítvány hiánya', minFine: 500000, fine: 500000, jail: 0, service: 0, bail: 0 },
+                { id: 'FEH', short: 'FEH', name: 'Forgalmi engedély hiánya', minFine: 1000000, fine: 1000000, jail: 0, service: 0, bail: 0 },
+                { id: 'JLV', short: 'JLV', name: 'Jogosulatlan légijármű-vezetés', minFine: 1000000, fine: 1000000, jail: 0, service: 0, bail: 0 },
+                { id: 'LO', short: 'LO', name: 'Lejárt/Érvénytelen okmányok', minFine: 500000, fine: 500000, jail: 0, service: 0, bail: 0 },
+                { id: 'BCS5', short: 'BCS5', name: 'Befizetetlen csekk 5M Ft-ig', minFine: 0, fine: 0, jail: 0, service: 25, bail: 10000000 },
+                { id: 'BCS10', short: 'BCS10', name: 'Befizetetlen csekk 10M Ft-ig', minFine: 0, fine: 0, jail: 0, service: 50, bail: 15000000 },
+                { id: 'BCS10+', short: 'BCS10+', name: 'Befizetetlen csekk 10M Ft felett', minFine: 0, fine: 0, jail: 0, service: 75, bail: 20000000 }
+            ],
+            "Közrend megzavarása": [
+                { id: 'GD', short: 'GD', name: 'Garázdaság', minFine: 1000000, fine: 5000000, jail: 20, service: 0, bail: 0, displayFine: "1m - 5m Ft" },
+                { id: 'VD', short: 'VD', name: 'Vandalizmus', minFine: 500000, fine: 1500000, jail: 15, service: 0, bail: 0, displayFine: "500e - 1.5m Ft" },
+                { id: 'CSA', short: 'CSA', name: 'Csalás', minFine: 1000000, fine: 1000000, jail: 20, service: 0, bail: 0 },
+                { id: 'BRSZ', short: 'BRSZ', name: 'Bűnrészesség', minFine: 750000, fine: 750000, jail: 15, service: 50, bail: 15000000 },
+                { id: 'KÉ', short: 'KÉ', name: 'Kis értékű eltulajdonítás', minFine: 750000, fine: 750000, jail: 15, service: 0, bail: 0 },
+                { id: 'NÉ', short: 'NÉ', name: 'Nagy értékű eltulajdonítás', minFine: 1000000, fine: 1000000, jail: 20, service: 15, bail: 2000000 },
+                { id: 'KSZS', short: 'KSZS', name: 'Közszeméremsértés', minFine: 650000, fine: 650000, jail: 20, service: 0, bail: 0 },
+                { id: 'KTS', short: 'KTS', name: 'Könnyű testi sértés', minFine: 750000, fine: 750000, jail: 25, service: 0, bail: 0 },
+                { id: 'FTS', short: 'FTS', name: 'Fokozott testi sértés', minFine: 1500000, fine: 1500000, jail: 0, service: 25, bail: 3000000 },
+                { id: 'EK', short: 'EK', name: 'Emberölési kísérlet', minFine: 5000000, fine: 5000000, jail: 0, service: 60, bail: 20000000 },
+                { id: 'EÖ', short: 'EÖ', name: 'Emberölés', minFine: 7500000, fine: 7500000, jail: 0, service: 75, bail: 25000000 },
+                { id: 'AR', short: 'AR', name: 'Fegyveres ATM rablás', minFine: 2500000, fine: 2500000, jail: 0, service: 35, bail: 10000000 },
+                { id: 'BOR', short: 'BOR', name: 'Fegyveres bolt rablás', minFine: 5000000, fine: 5000000, jail: 0, service: 50, bail: 15000000 },
+                { id: 'BAR', short: 'BAR', name: 'Fegyveres bank rablás', minFine: 10000000, fine: 10000000, jail: 0, service: 75, bail: 20000000 },
+                { id: 'FRE', short: 'FRE', name: 'Fegyveres kirablás (ember vs ember)', minFine: 1000000, fine: 1000000, jail: 0, service: 30, bail: 5000000 },
+                { id: 'EBR-TE', short: 'EBR-TE', name: 'Emberrablás - Túszejtés (/Fő)', minFine: 2000000, fine: 2000000, jail: 0, service: 10, bail: 2000000, isMulti: true, scaleJail: true },
+                { id: 'TB', short: 'TB', name: 'Túsz bántalmazása (/Fő)', minFine: 2000000, fine: 2000000, jail: 0, service: 15, bail: 2500000, isMulti: true, scaleJail: true },
+                { id: 'BŰKVR', short: 'BŰKVR', name: 'Bűnszervezetek közötti vérrontásban részvétel', minFine: 2500000, fine: 2500000, jail: 0, service: 0, bail: 0 },
+                { id: 'ÁVJRV', short: 'ÁVJRV', name: 'Államilag védett jármű rongálása', minFine: 2000000, fine: 2000000, jail: 30, service: 20, bail: 3000000 },
+                { id: 'ÁVJET', short: 'ÁVJET', name: 'Államilag védett jármű tartalmának eltulajdonítása', minFine: 4000000, fine: 4000000, jail: 0, service: 30, bail: 4000000 }
+            ],
+            "Kereskedelem és illegális tárgyak birtoklása": [
+                { id: 'KT', short: 'KT', name: 'Kábítószer terjesztés (/db)', minFine: 500000, fine: 500000, jail: 10, service: 0, bail: 0, isMulti: true, scaleJail: false },
+                { id: 'KB', short: 'KB', name: 'Kábítószer birtoklása (/db)', minFine: 500000, fine: 500000, jail: 15, service: 50, bail: 20000000, isMulti: true, scaleJail: false },
+                { id: 'KGYAB', short: 'KGYAB', name: 'Kábítószer gyanús anyag birtoklása', minFine: 30000, fine: 30000, jail: 0, service: 0, bail: 0, isMulti: true, scaleJail: false },
+                { id: 'KÉK', short: 'KÉK', name: 'Kábítószer értékesítési kísérlet', minFine: 500000, fine: 500000, jail: 10, service: 0, bail: 0 },
+                { id: 'LAB', short: 'LAB', name: 'Lőfegyver-alkatrészek birtoklása (/db)', minFine: 500000, fine: 500000, jail: 10, service: 0, bail: 0, isMulti: true, scaleJail: false },
+                { id: 'LABÉ', short: 'LABÉ', name: 'Lőfegyver-alkatrészek értékesítése (/db)', minFine: 500000, fine: 500000, jail: 15, service: 0, bail: 0, isMulti: true, scaleJail: false },
+                { id: 'LÉK', short: 'LÉK', name: 'Lőfegyver értékesítési kísérlet', minFine: 1000000, fine: 1000000, jail: 15, service: 0, bail: 0, isMulti: true, scaleJail: false },
+                { id: 'LŐGY', short: 'LŐGY', name: 'Lőfegyvergyártás', minFine: 1000000, fine: 1000000, jail: 0, service: 30, bail: 5000000 },
+                { id: 'ITFB', short: 'ITFB', name: 'Illegális támadó fegyver birtoklása', minFine: 750000, fine: 750000, jail: 10, service: 15, bail: 3000000 },
+                { id: 'IKFB', short: 'IKFB', name: 'Illegális kézi fegyver birtoklása', minFine: 5000000, fine: 5000000, jail: 20, service: 20, bail: 5000000 },
+                { id: 'IKFÉ', short: 'IKFÉ', name: 'Illegális kézi fegyver értékesítése (/db)', minFine: 3000000, fine: 3000000, jail: 20, service: 25, bail: 6500000, isMulti: true, scaleJail: false },
+                { id: 'IFNB_B', short: 'IFNB', name: 'Illegális nagykaliberű fegyver birtoklása', minFine: 7000000, fine: 7000000, jail: 25, service: 30, bail: 7500000 },
+                { id: 'IFNB_T', short: 'IFNB', name: 'Illegális nagykaliberű fegyver terjesztése', minFine: 5000000, fine: 5000000, jail: 25, service: 35, bail: 8500000, isMulti: true, scaleJail: false },
+                { id: 'LTLÉ', short: 'LTLÉ', name: 'Lőfegyverhez tartozó lőszer értékesítése (/db)', minFine: 50000, fine: 50000, jail: 0, service: 0, bail: 0, isMulti: true, scaleJail: false },
+                { id: 'LTLB', short: 'LTLB', name: 'Lőfegyverhez tartozó lőszer birtoklása (/db)', minFine: 50000, fine: 50000, jail: 0, service: 0, bail: 0, isMulti: true, scaleJail: false },
+                { id: 'INKLB', short: 'INKLB', name: 'Illegális Nagy Kaliberű Lőszer Birtoklása (/db)', minFine: 75000, fine: 75000, jail: 0, service: 0, bail: 0, isMulti: true, scaleJail: false }
+            ],
+            "Rendőri és Hivatalos személy int. akadályozása": [
+                { id: 'HF', short: 'HF', name: 'Hatóság félrevezetése', minFine: 2500000, fine: 5000000, jail: 0, service: 60, bail: 10000000, displayFine: "2.5m - 5m Ft" },
+                { id: 'HSZSZT', short: 'HSZSZVT', name: 'Hivatali személlyel szemben való tiszteletlenség', minFine: 500000, fine: 1500000, jail: 15, service: 50, bail: 5000000, displayFine: "500e - 1.5m Ft" },
+                { id: 'HSZSEF', short: 'HSZSEF', name: 'Hivatali személlyel szemben erőszakos fellépés', minFine: 1000000, fine: 1500000, jail: 0, service: 50, bail: 10000000, displayFine: "1m - 1.5m Ft" },
+                { id: 'HSZGYK', short: 'HSZGYK', name: 'Hivatali személlyel szemben elkövetett gyilkossági kísérlet', minFine: 10000000, fine: 10000000, jail: 0, service: 75, bail: 15000000 },
+                { id: 'HSZEGY', short: 'HSZEGY', name: 'Hivatali személy meggyilkolása', minFine: 15000000, fine: 15000000, jail: 0, service: 100, bail: 20000000 },
+                { id: 'HSZM', short: 'HSZM', name: 'Hivatali személy megvesztegetése', minFine: 1000000, fine: 2000000, jail: 25, service: 25, bail: 1500000, displayFine: "1m - 2m Ft" },
+                { id: 'JIEGY', short: 'JIEGY', name: 'Jogszerű intézkedés elhagyása', minFine: 1000000, fine: 1500000, jail: 10, service: 0, bail: 0, displayFine: "1m - 1.5m Ft" },
+                { id: 'HSZVK', short: 'HSZVK', name: 'Hivatali személynek való kiadás', minFine: 5000000, fine: 5000000, jail: 15, service: 0, bail: 0 },
+                { id: 'JVV', short: 'JVV', name: 'Jelvénnyel, azonosítóval való visszaélés', minFine: 500000, fine: 500000, jail: 30, service: 0, bail: 0 },
+                { id: 'JIM', short: 'JIM', name: 'Jogszerű intézkedés megzavarása (külsőleg)', minFine: 2500000, fine: 2500000, jail: 15, service: 0, bail: 0 },
+                { id: 'JIEVT', short: 'JIEVT', name: 'Jogszerű intézkedés ellen való törekvés', minFine: 2000000, fine: 5000000, jail: 20, service: 50, bail: 10000000, displayFine: "2m - 5m Ft" },
+                { id: 'RUM', short: 'RUM', name: 'Rendőri utasítás megszegése', minFine: 2500000, fine: 2500000, jail: 15, service: 0, bail: 0 },
+                { id: 'FZ', short: 'FZ', name: 'Fogolyzendülés', minFine: 1000000, fine: 1000000, jail: 20, service: 0, bail: 0 },
+                { id: 'REM', short: 'REM', name: 'Rendőr elől menekülés', minFine: 1250000, fine: 1250000, jail: 20, service: 30, bail: 5000000 },
+                { id: 'RSZ', short: 'RSZ', name: 'Rendőr szidása', minFine: 1250000, fine: 1250000, jail: 20, service: 0, bail: 0 },
+                { id: 'FSZ', short: 'FSZ', name: 'Fogolyszöktetés', minFine: 2000000, fine: 2000000, jail: 15, service: 0, bail: 0 },
+                { id: 'BVIIE', short: 'BVIIE', name: 'Büntetésvégrehajtási terület elhagyása', minFine: 500000, fine: 500000, jail: 10, service: 0, bail: 0 },
+                { id: 'HLIEM', short: 'HLIEM', name: 'Hatóságilag létrehozott ellenőrzőpont mellőzése', minFine: 2500000, fine: 2500000, jail: 10, service: 0, bail: 0 },
+                { id: 'IRVR', short: 'IRVR', name: 'Illegális rendezvényen való részvétel', minFine: 1000000, fine: 1000000, jail: 15, service: 20, bail: 2500000 },
+                { id: 'IRSZ', short: 'IRSZ', name: 'Illegális rendezvényen szervezés/lebonyolítás', minFine: 2000000, fine: 2000000, jail: 15, service: 15, bail: 4000000 }
+            ],
+            "Rendvédelemre vonatkozó büntetések": [
+                { id: 'KCŐ', short: 'KCŐ', name: 'Korrupció', minFine: 5000000, fine: 5000000, jail: 0, service: 0, bail: 0 },
+                { id: 'JI', short: 'JI', name: 'Jogszerűtlen intézkedés', minFine: 0, fine: 0, jail: 0, service: 0, bail: 0, displayFine: "Kiadott bírság 2x" },
+                { id: 'RT', short: 'RT', name: 'Rendőri túlkapás', minFine: 10000000, fine: 20000000, jail: 0, service: 0, bail: 0, displayFine: "10m - 20m Ft" },
+                { id: 'KÖM', short: 'KÖM', name: 'Kötelezettségmulasztás', minFine: 5000000, fine: 15000000, jail: 0, service: 0, bail: 0, displayFine: "5m - 15m Ft" },
+                { id: 'PM', short: 'PM', name: 'Parancsmegtagadás (Indokolatlanul)', minFine: 0, fine: 0, jail: 0, service: 0, bail: 0, displayFine: "Lefokozás" },
+                { id: 'HSZITB', short: 'HSZITB', name: 'Hivatalos személyként illegális tárgy birtoklása', minFine: 2500000, fine: 2500000, jail: 0, service: 0, bail: 0 },
+                { id: 'HÁ', short: 'HÁ', name: 'Hazaárulás', minFine: 0, fine: 0, jail: 0, service: 0, bail: 0, displayFine: "Elbocsátás" },
+                { id: 'RJVV', short: 'RJVV', name: 'Rendőri jogokkal való visszaélés', minFine: 0, fine: 0, jail: 0, service: 0, bail: 0, displayFine: "Lefokozás" },
+                { id: 'MJIH', short: 'MJIH', name: 'Megkülönböztető jelzések illetéktelen használata', minFine: 5000000, fine: 5000000, jail: 0, service: 0, bail: 0 },
+                { id: 'IRFNYTE', short: 'IRFNYTE', name: 'Intézkedés résztvevő felé tájékoztatás elmulasztása', minFine: 5000000, fine: 10000000, jail: 0, service: 0, bail: 0, displayFine: "5m - 10m Ft" },
+                { id: 'FPMK', short: 'FPMK', name: 'Felettesi Parancs Megkérdőjelezése', minFine: 0, fine: 0, jail: 0, service: 0, bail: 0, displayFine: "Figyelmeztetés" }
+            ],
+            "Magán terület és birtok háborítás": [
+                { id: 'KTVB', short: 'KTVB', name: 'Katonai területre való behatolás', minFine: 1000000, fine: 1000000, jail: 0, service: 20, bail: 5000000 },
+                { id: 'KLVIT', short: 'KLVIT', name: 'Katonai légtérben tartózkodás', minFine: 2000000, fine: 2000000, jail: 0, service: 20, bail: 4000000 },
+                { id: 'ÁLTVH', short: 'ÁLTVH', name: 'Államilag lezárt területre való behatolás', minFine: 2500000, fine: 2500000, jail: 0, service: 20, bail: 1500000 },
+                { id: 'BTS', short: 'BTS', name: 'Betörés', minFine: 2000000, fine: 2000000, jail: 0, service: 15, bail: 1500000 }
+            ]
+        };
+
+        const container = document.getElementById('chargesContainer');
+        const searchInput = document.getElementById('searchInput');
+        let selectedIDs = new Set(); 
+
+        const removeAccents = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+        function renderCharges(filter = '') {
+            container.innerHTML = '';
+            
+            const normalizedFilter = removeAccents(filter.toLowerCase());
+
+            for (const [category, items] of Object.entries(btkCategories)) {
+                const filteredItems = items.filter(item => 
+                    removeAccents(item.name.toLowerCase()).includes(normalizedFilter) || 
+                    removeAccents(item.short.toLowerCase()).includes(normalizedFilter)
+                );
+
+                if (filteredItems.length > 0) {
+                    const catHeader = document.createElement('div');
+                    catHeader.className = 'category-header';
+                    catHeader.innerText = category;
+                    container.appendChild(catHeader);
+
+                    filteredItems.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'item-row';
+                        if (selectedIDs.has(item.id)) div.classList.add('checked');
+                        
+                        div.onclick = (e) => toggleSelection(e, item.id, div);
+
+                        const fineText = item.displayFine ? item.displayFine : item.fine.toLocaleString() + " Ft";
+
+                        div.innerHTML = `
+                            ${item.isMulti ? `<input type="number" class="qty-input" id="qty-${item.id}" value="1" min="1" onclick="event.stopPropagation()" onchange="calculateTotals()">` : ''}
+                            <input class="form-check-input" type="checkbox" ${selectedIDs.has(item.id) ? 'checked' : ''}>
+                            <div class="charge-info">
+                                <span class="charge-abbrev">${item.short}</span>
+                                <span class="charge-name">${item.name}</span>
+                            </div>
+                            <div class="charge-details">
+                                <div><i class="fas fa-dollar-sign text-success"></i> ${fineText}</div>
+                                <div>
+                                    ${item.jail > 0 ? `<i class="fas fa-lock badge-jail"></i> ${item.jail}p` : ''}
+                                    ${item.service > 0 ? `<i class="fas fa-broom badge-service"></i> ${item.service} Egység` : ''}
+                                    ${item.jail === 0 && item.service === 0 ? '-' : ''}
+                                </div>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                }
+            }
+        }
+
+        function toggleSelection(e, id, divElement) {
+            if (e.target.type !== 'checkbox' && !e.target.classList.contains('qty-input')) {
+                const cb = divElement.querySelector('.form-check-input');
+                cb.checked = !cb.checked;
+            }
+            
+            const cb = divElement.querySelector('.form-check-input');
+            if (cb.checked) {
+                selectedIDs.add(id);
+                divElement.classList.add('checked');
+            } else {
+                selectedIDs.delete(id);
+                divElement.classList.remove('checked');
+            }
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            let totalMinFine = 0;
+            let totalMaxFine = 0;
+            let jail = 0, bail = 0, service = 0;
+
+            for (const items of Object.values(btkCategories)) {
+                items.forEach(item => {
+                    if (selectedIDs.has(item.id)) {
+                        let multiplier = 1;
+                        if (item.isMulti) {
+                            const input = document.getElementById(`qty-${item.id}`);
+                            if (input) multiplier = parseInt(input.value) || 1;
+                        }
+
+                        totalMinFine += item.minFine * multiplier;
+                        totalMaxFine += item.fine * multiplier;
+                        
+                        // Fogda és közmunka csak akkor szorzódik, ha engedélyezve van (pl. Túszejtés)
+                        if (item.scaleJail) {
+                            jail += item.jail * multiplier;
+                            service += item.service * multiplier;
+                        } else {
+                            jail += item.jail;
+                            service += item.service;
+                        }
+                        
+                        bail += item.bail * multiplier;
+                    }
+                });
+            }
+
+            if (totalMinFine === totalMaxFine) {
+                document.getElementById('totalFine').innerText = totalMaxFine.toLocaleString() + ' Ft';
+            } else {
+                document.getElementById('totalFine').innerText = 
+                    totalMinFine.toLocaleString() + ' - ' + totalMaxFine.toLocaleString() + ' Ft';
+            }
+
+            document.getElementById('totalJail').innerText = jail + ' Perc';
+            document.getElementById('totalBail').innerText = bail.toLocaleString() + ' Ft';
+            document.getElementById('totalService').innerText = service + ' Egység';
+            document.getElementById('selectedCount').innerText = selectedIDs.size;
+        }
+
+        function resetCalculator() {
+            selectedIDs.clear();
+            renderCharges(searchInput.value);
+            calculateTotals();
+        }
+
+        function copyAbbreviations() {
+            let abbreviations = [];
+            for (const items of Object.values(btkCategories)) {
+                items.forEach(item => {
+                    if (selectedIDs.has(item.id)) {
+                        abbreviations.push(item.short);
+                    }
+                });
+            }
+            if (abbreviations.length === 0) {
+                alert("Nincs kiválasztva semmi!");
+                return;
+            }
+            const textToCopy = abbreviations.join(" + ");
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                alert("Vádak másolva: " + textToCopy);
+            });
+        }
+        
+        function showDetails() {
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = '';
+            
+            let hasItems = false;
+            
+            for (const items of Object.values(btkCategories)) {
+                items.forEach(item => {
+                    if (selectedIDs.has(item.id)) {
+                        hasItems = true;
+                        
+                        let multiplier = 1;
+                        if (item.isMulti) {
+                            const input = document.getElementById(`qty-${item.id}`);
+                            if (input) multiplier = parseInt(input.value) || 1;
+                        }
+
+                        // Számolt értékek megjelenítése
+                        const fineVal = (item.fine * multiplier).toLocaleString();
+                        const jailVal = item.scaleJail ? item.jail * multiplier : item.jail;
+                        const qtyText = multiplier > 1 ? `(x${multiplier})` : '';
+                        
+                        const div = document.createElement('div');
+                        div.className = 'modal-list-item';
+                        div.innerHTML = `
+                            <div>
+                                <strong class="text-info">${item.short} ${qtyText}</strong> <br>
+                                <small>${item.name}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="text-success">${fineVal} Ft</span><br>
+                                ${jailVal > 0 ? `<small class="badge-jail">${jailVal}p Fogda</small> ` : ''}
+                            </div>
+                        `;
+                        modalContent.appendChild(div);
+                    }
+                });
+            }
+            
+            if (!hasItems) {
+                modalContent.innerHTML = '<p class="text-center text-muted">Nincs kiválasztott tétel.</p>';
+            }
+        }
+
+        searchInput.addEventListener('input', (e) => renderCharges(e.target.value));
+
+        // Indítás
+        renderCharges();
+
+    </script>
+</body>
+</html>

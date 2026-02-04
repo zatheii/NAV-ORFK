@@ -1,0 +1,169 @@
+/* =========================================
+   1. ALAP BEÁLLÍTÁSOK (MINDEN OLDALRA)
+   ========================================= */
+html {
+    scroll-behavior: smooth;
+    /* Ez segíti a linkeket (Indexen és Szabályzaton is), 
+       hogy a fejléc ne takarja ki a tartalmat */
+    scroll-padding-top: 100px;
+}
+
+body {
+    background-color: #0a192f; /* Sötétkék háttér */
+    color: #ffffff; /* Fehér szöveg */
+    font-family: 'Roboto', sans-serif;
+    position: relative; /* Kötelező a Scrollspy-hoz */
+}
+
+h1, h2, h3, h4, .navbar-brand {
+    font-family: 'Orbitron', sans-serif; /* Sci-fi betűtípus */
+    color: #64ffda; /* Neon türkiz */
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+a { text-decoration: none; }
+
+/* =========================================
+   2. NAVBAR (FEJLÉC MENÜ)
+   ========================================= */
+.navbar {
+    background-color: #0a192f !important; /* Fix sötét háttér */
+    border-bottom: 2px solid #64ffda;
+    z-index: 1030;
+}
+
+.nav-link {
+    color: #ccd6f6 !important;
+    transition: 0.3s;
+}
+
+.nav-link:hover {
+    color: #64ffda !important;
+}
+
+.btn-outline-info {
+    color: #64ffda;
+    border-color: #64ffda;
+}
+
+.btn-outline-info:hover {
+    background-color: rgba(100, 255, 218, 0.1);
+    color: #64ffda;
+}
+
+/* =========================================
+   3. INDEX.HTML SPECIFIKUS (HERO KÉP)
+   ========================================= */
+/* Ez hiányzott az előzőből, ezért most visszatettem! */
+header.hero-section {
+    background: url('../kepek/HEADERBG.jpg') no-repeat center center;
+    background-size: cover;
+    height: 450px;
+    width: 100%;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #64ffda; /* Kis dizájn extra */
+}
+
+.content-section {
+    padding: 60px 0;
+}
+
+/* =========================================
+   4. SZABÁLYZAT OLDAL SPECIFIKUS (SIDEBAR)
+   ========================================= */
+/* Sticky Sidebar beállítások */
+.sidebar-container {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 100px;
+    height: calc(100vh - 120px);
+    overflow-y: auto;
+    padding-right: 5px;
+    /* Gördítősáv dizájn */
+    scrollbar-width: thin;
+    scrollbar-color: #64ffda #112240;
+}
+
+.sidebar-container::-webkit-scrollbar { width: 5px; }
+.sidebar-container::-webkit-scrollbar-track { background: #112240; }
+.sidebar-container::-webkit-scrollbar-thumb { background: #64ffda; border-radius: 10px; }
+
+/* Menüpontok stílusa */
+.list-group-item {
+    background: transparent;
+    color: #8892b0;
+    border: none;
+    border-left: 3px solid #112240;
+    font-size: 0.85rem;
+    padding: 10px 15px;
+    transition: all 0.2s ease;
+}
+
+.list-group-item:hover {
+    background: rgba(100, 255, 218, 0.05);
+    color: #64ffda;
+}
+
+.list-group-item.active {
+    background-color: rgba(100, 255, 218, 0.1) !important;
+    color: #64ffda !important;
+    font-weight: bold;
+    border-left: 3px solid #64ffda;
+}
+
+/* =========================================
+   5. SZABÁLYZAT TARTALOM (KÁRTYÁK)
+   ========================================= */
+section {
+    /* Fontos: A Scrollspy miatt kell, hogy ne csússzon a fejléc alá */
+    scroll-margin-top: 120px; 
+}
+
+.rules-card {
+    background-color: #112240;
+    border-radius: 8px;
+    padding: 30px;
+    margin-bottom: 40px;
+    border-left: 4px solid #64ffda;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.section-header {
+    color: #00f2ff;
+    border-bottom: 1px solid #233554;
+    padding-bottom: 10px;
+    margin-top: 30px;
+    margin-bottom: 15px;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+/* Szabály sorok */
+.rule-line { margin-bottom: 8px; line-height: 1.6; display: flex; align-items: baseline; }
+.rule-id { color: #64ffda; font-weight: bold; min-width: 45px; margin-right: 5px; }
+
+/* Táblázatok */
+.table-custom { width: 100%; color: #ccd6f6; margin-bottom: 20px; border-color: #233554; }
+.table-custom th { background-color: #1d2d50; color: #64ffda; border: 1px solid #233554; padding: 8px; }
+.table-custom td { border: 1px solid #233554; padding: 8px; background-color: rgba(17, 34, 64, 0.5); }
+
+/* Rangok dobozai */
+.rank-box { background: #0d1b33; border: 1px solid #233554; padding: 15px; margin-bottom: 10px; border-radius: 5px; }
+.rank-title { color: #64ffda; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 5px; }
+
+/* Figyelmeztető dobozok */
+.alert-danger-custom { background: rgba(255, 77, 77, 0.1); border: 1px solid #ff4d4d; color: #ffcccc; padding: 15px; border-radius: 5px; margin: 15px 0; }
+.alert-info-custom { background: rgba(100, 255, 218, 0.05); border: 1px solid #64ffda; color: #e0f7fa; padding: 15px; border-radius: 5px; }
+
+/* =========================================
+   6. LÁBLÉC (FOOTER)
+   ========================================= */
+footer {
+    background-color: #020c1b;
+    padding: 20px 0;
+    text-align: center;
+    font-size: 0.9rem;
+    margin-top: 50px;
+    border-top: 1px solid #233554;
+}

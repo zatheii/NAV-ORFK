@@ -1,0 +1,203 @@
+/* --- GÖRGETÉS ÉS SCROLLSPY JAVÍTÁS --- */
+html {
+    /* Ez a legfontosabb: megmondja a böngészőnek, hogy a "teteje" lejjebb van.
+       Így a fix navbar nem takarja ki a címeket kattintáskor. */
+    scroll-padding-top: 120px;
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: #0a192f; /* Sötétkék háttér */
+    color: #ccd6f6; /* Világosesszürke szöveg */
+    font-family: 'Roboto', sans-serif;
+    position: relative; /* Kötelező a Bootstrap Scrollspy működéséhez! */
+}
+
+/* --- TYPOGRÁFIA --- */
+h1, h2, h3, h4, .navbar-brand {
+    font-family: 'Orbitron', sans-serif; /* Sci-fi font */
+    color: #64ffda; /* Neon türkiz */
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+a { text-decoration: none; }
+
+/* --- NAVBAR (FEJLÉC) --- */
+.navbar {
+    background-color: #0a192f !important;
+    border-bottom: 2px solid #64ffda;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+.btn-outline-info {
+    color: #64ffda;
+    border-color: #64ffda;
+}
+
+.btn-outline-info:hover {
+    background-color: rgba(100, 255, 218, 0.1);
+    color: #64ffda;
+}
+
+/* --- OLDALSÓ MENÜ (SIDEBAR) --- */
+.sidebar {
+    position: sticky;
+    top: 100px; /* Helyet hagyunk a navbar alatt */
+    max-height: calc(100vh - 120px); /* Hogy ne lógjon túl az alján */
+    overflow-y: auto; /* Ha hosszú a lista, lehessen görgetni */
+    background-color: #112240;
+    border-radius: 10px;
+    border: 1px solid #233554;
+    padding: 0;
+    scrollbar-width: thin; /* Vékony görgetősáv Firefox */
+    scrollbar-color: #64ffda #112240;
+}
+
+/* Egyedi görgetősáv Chrome/Safari */
+.sidebar::-webkit-scrollbar { width: 8px; }
+.sidebar::-webkit-scrollbar-track { background: #112240; }
+.sidebar::-webkit-scrollbar-thumb { background-color: #233554; border-radius: 4px; }
+
+.list-group-item {
+    background: transparent;
+    color: #8892b0;
+    border: none;
+    border-bottom: 1px solid #1d2d50;
+    font-size: 0.85rem;
+    padding: 12px 20px;
+    transition: all 0.2s ease-in-out;
+}
+
+.list-group-item:hover {
+    background: rgba(100, 255, 218, 0.05);
+    color: #64ffda;
+    padding-left: 25px; /* Kis animáció jobbra */
+}
+
+/* Az AKTÍV menüpont stílusa (ahol éppen járunk) */
+.list-group-item.active {
+    background-color: #64ffda !important;
+    color: #0a192f !important; /* Sötét szöveg a világos háttéren */
+    font-weight: bold;
+    border-color: #64ffda;
+}
+
+/* --- TARTALOM KÁRTYÁK --- */
+section {
+    /* Ez segíti a Scrollspy-t, hogy pontosan érzékelje a váltást */
+    scroll-margin-top: 120px; 
+}
+
+.rules-card {
+    background-color: #112240;
+    border-radius: 8px;
+    padding: 40px;
+    margin-bottom: 50px;
+    border-left: 5px solid #64ffda; /* Bal oldali díszcsík */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.section-header, .rule-group-title {
+    color: #00f2ff;
+    border-bottom: 1px solid #233554;
+    padding-bottom: 10px;
+    margin-top: 30px;
+    margin-bottom: 15px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+}
+
+/* --- SZABÁLY SOROK --- */
+.rule-line, .rule-item {
+    margin-bottom: 12px;
+    line-height: 1.6;
+    display: flex;
+    align-items: baseline;
+}
+
+.rule-id {
+    color: #64ffda;
+    font-weight: bold;
+    min-width: 50px; /* Fix szélesség, hogy a szövegek egy vonalban legyenek */
+    margin-right: 5px;
+}
+
+/* --- TÁBLÁZATOK --- */
+.table-custom {
+    width: 100%;
+    color: #ccd6f6;
+    margin-bottom: 20px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #233554;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.table-custom th {
+    background-color: #1d2d50;
+    color: #64ffda;
+    padding: 12px;
+    text-align: left;
+    border-bottom: 2px solid #233554;
+}
+
+.table-custom td {
+    padding: 10px;
+    border-bottom: 1px solid #233554;
+    background-color: rgba(17, 34, 64, 0.5);
+}
+
+/* --- FIGYELMEZTETŐ DOBOZOK --- */
+.alert-danger-custom, .important-alert {
+    background: rgba(255, 77, 77, 0.08);
+    border: 1px solid #ff4d4d;
+    color: #ffcccc;
+    padding: 20px;
+    border-radius: 5px;
+    margin: 20px 0;
+}
+
+.alert-info-custom {
+    background: rgba(100, 255, 218, 0.05);
+    border: 1px solid #64ffda;
+    color: #e0f7fa;
+    padding: 20px;
+    border-radius: 5px;
+    margin: 20px 0;
+}
+
+.warn-box {
+    border-left: 4px solid #ff4d4d;
+    padding-left: 15px;
+    margin-top: 10px;
+    color: #ff8080;
+}
+
+/* --- RANGOK KÁRTYÁI --- */
+.rank-box, .rank-item {
+    background: #0d1b33;
+    border: 1px solid #233554;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    transition: transform 0.2s;
+}
+
+.rank-box:hover {
+    border-color: #64ffda;
+    transform: translateX(5px); /* Kis mozgás rámutatáskor */
+    box-shadow: -5px 5px 15px rgba(0,0,0,0.2);
+}
+
+.rank-title {
+    color: #64ffda;
+    font-weight: bold;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
